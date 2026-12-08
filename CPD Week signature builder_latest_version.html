@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPD Week signature builder</title>
+<meta name="claude:search" content="A tool that turns a TLC planner Excel file into a CPD Week 2026 Outlook email signature block. Upload the spreadsheet and a header image, choose the date range, and copy the finished header and session table. Styled in Ajman University orange, black and grey.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:wght@400;700&display=swap">
+<style>
+/* VOICE: practical office tool, calm and exact.
+   IDEA: a print-shop proof sheet: drop the source in, get a proof out.
+   PICTURE: the upload well, then the live signature proof.
+   COLOUR and TYPE: AU orange #F29F00 fills with black text, black-80 grey, white; Calibri/Carlito.
+   LAYOUT: one column: upload, details, proof with copy buttons. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141414);--ink:light-dark(#000000,#f2f2f2);--mut:light-dark(#414042,#c4c5c7);--line:light-dark(#d1d3d4,#3a3b3d);--panel:light-dark(#e6e7e8,#1f2021);--or:#f29f00}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Calibri,Carlito,Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px) 64px}
+h1{font-size:clamp(30px,5vw,42px);line-height:1.05;margin:0}h2{font-size:22px;margin:0 0 4px}
+.lede{color:var(--mut);margin:8px 0 0;max-width:62ch}
+.step{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:var(--or);color:#000;font-weight:700;margin-right:10px;flex:none}
+.sec{margin-top:36px}.sec>header{display:flex;align-items:center;margin-bottom:14px}
+button,.btn{font:inherit;font-weight:700;min-height:44px;padding:0 22px;border-radius:999px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--or);border-color:var(--or);color:#000}
+button:focus-visible,input:focus-visible,label.drop:focus-within{outline:3px solid var(--or);outline-offset:2px}
+button:disabled{opacity:.45;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>CPD Week signature builder</h1>
+  <p class="lede">Upload the TLC planner Excel file and your header image. Each time you upload the planner, the signature is rebuilt from the latest sessions, ready to paste into Outlook.</p>
+
+<style>
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;min-height:200px;padding:28px;border:3px dashed var(--line);background:var(--panel);cursor:pointer;transition:border-color .2s}
+.drop.over,.drop:hover{border-color:var(--or)}
+.drop input{position:absolute;width:1px;height:1px;opacity:0}
+.drop .big{font-size:20px;font-weight:700}
+.file{display:none;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding:12px 16px;border:1px solid var(--line)}
+.file.on{display:flex}.ok{color:var(--mut)}
+.err{display:none;margin-top:12px;padding:12px 16px;border:2px solid #8c2534;font-weight:700}.err.on{display:block}
+</style>
+  <section class="sec" aria-labelledby="h-up">
+    <header><span class="step">1</span><h2 id="h-up">Upload your planner</h2></header>
+    <label class="drop" id="drop">
+      <svg aria-hidden="true" width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 18v-6M9 15l3-3 3 3"/></svg>
+      <span class="big">Drop the Excel file here, or click to choose</span>
+      <span class="ok">.xlsx or .xls · read in your browser, never uploaded anywhere</span>
+      <input type="file" id="xl" accept=".xlsx,.xls,.xlsm,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
+    </label>
+    <div class="file" id="fileinfo" role="status"></div>
+    <div class="err" id="err" role="alert"></div>
+  </section>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px 18px}
+.f{display:flex;flex-direction:column;gap:4px}.f label{font-size:14px;font-weight:700}
+textarea,select,input[type=text],input[type=email],input[type=url],input[type=date],input[type=tel]{font:inherit;font-size:16px;min-height:44px;padding:8px 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px}
+.sec>details{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}.sec>details>summary{cursor:pointer;font-weight:700;min-height:32px}
+.chk{display:flex;align-items:center;gap:10px;margin-top:14px}.chk input{width:20px;height:20px;accent-color:#f29f00}
+.hint{font-size:14px;color:var(--mut)}
+</style>
+<style>
+.hdr{display:flex;flex-wrap:wrap;gap:16px;align-items:center}
+.hdr .drop{min-height:120px;flex:1 1 320px}
+.thumb{flex:1 1 280px;display:flex;align-items:center;justify-content:center;min-height:120px;border:1px solid var(--line);background:#ffffff;color:#414042;padding:8px;text-align:center;font-size:14px}
+.thumb img{max-width:100%;height:auto;display:block}
+</style>
+  <section class="sec" aria-labelledby="h-hd">
+    <header><span class="step">2</span><h2 id="h-hd">Upload your header</h2></header>
+    <div class="hdr">
+      <label class="drop" id="hdrop">
+        <span class="big">Drop the header image here, or click to choose</span>
+        <span class="ok">PNG or JPG · 1300 px wide (shows at 650 px) · height to suit, e.g. 1300 × 320 · under 300 KB</span>
+        <input type="file" id="himg" accept=".png,.jpg,.jpeg,.jfif,.gif,image/png,image/jpeg,image/gif">
+      </label>
+      <div class="thumb" id="hthumb">No header yet. The signature shows a placeholder until you upload one.</div>
+    </div>
+    <div class="bar"><button type="button" id="hclear" disabled>Remove header</button><span class="msg" id="hmsg" role="status" aria-live="polite"></span></div>
+    <div class="grid" style="margin-top:14px">
+      <div class="f"><label for="halt">Header alt text</label><input type="text" id="halt" value="CPD Week 2026, December. Complete. Reflect. Advance."></div>
+      <div class="f"><label for="hurl">Hosted header URL (optional, recommended)</label><input type="url" id="hurl" placeholder="https://…/cpd-week-header.png"></div>
+    </div>
+    <p class="hint">If you give a hosted URL, the copied signature uses it, which keeps emails light and avoids Outlook sending the image as an attachment. The preview here always shows the file you uploaded.</p>
+  </section>
+
+  <section class="sec" aria-labelledby="h-me">
+    <header><span class="step">3</span><h2 id="h-me">Sessions and links</h2></header>
+    <div class="grid">
+      <div class="f"><label for="from">Sessions from</label><input type="date" id="from" value="2026-12-14"></div>
+      <div class="f"><label for="to">Sessions to</label><input type="date" id="to" value="2026-12-18"></div>
+      <div class="f" style="grid-column:1/-1"><label for="gn">Guidance note for faculty (shown under the title bar; leave empty to hide)</label><textarea id="gn" rows="3">Click a session name to open its course page and read the full course description. When you have found the sessions you want, click Enroll now beside each one to enrol yourself.</textarea></div>
+      <div class="f"><label for="bt">Table title</label><input type="text" id="bt" value="CPD Week 2026"></div>
+      <div class="f"><label for="dlen">Description</label><select id="dlen"><option value="short">Shortened (up to 300 characters)</option><option value="full">Full text</option><option value="hide">Leave out</option></select></div>
+    </div>
+    <div class="chk"><input type="checkbox" id="past" checked><label for="past">Hide sessions that have already ended</label></div>
+    <div class="chk"><input type="checkbox" id="accm"><label for="accm">Fold category and description into an accordion (not for Outlook: Outlook drops it)</label></div>
+    <p class="hint">Settings and the header are remembered in this browser. The Excel file is not: upload it each time so the table is current.</p>
+  </section>
+
+<style>
+.proof{border:1px solid var(--line);background:#ffffff;color:#000;padding:20px;overflow-x:auto}
+.empty{display:flex;align-items:center;justify-content:center;min-height:180px;text-align:center;color:#414042;background:#e6e7e8;padding:20px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:14px}
+.msg{font-weight:700}
+.notes{margin:12px 0 0;padding-left:20px;font-size:14px;color:var(--mut)}
+ol.how{margin:10px 0 0;padding-left:20px;color:var(--mut)}
+</style>
+  <section class="sec" aria-labelledby="h-out">
+    <header><span class="step">4</span><h2 id="h-out">Copy your signature</h2></header>
+    <div class="proof" id="proof"><div class="empty">Upload your planner in step 1 to generate the signature.</div></div>
+    <div class="bar">
+      <button class="pri" id="cp" disabled>Copy signature</button>
+      <button id="cph" disabled>Copy HTML code</button>
+      <span class="msg" id="msg" role="status" aria-live="polite"></span>
+    </div>
+    <ul class="notes" id="notes"></ul>
+    <ol class="how">
+      <li>Click <strong>Copy signature</strong>.</li>
+      <li>In Outlook, open Settings › Accounts › Signatures, create or select a signature, and paste.</li>
+      <li>Send yourself a test email before using it.</li>
+    </ol>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const MON={january:0,february:1,march:2,april:3,may:4,june:5,july:6,august:7,september:8,october:9,november:10,december:11,jan:0,feb:1,mar:2,apr:3,jun:5,jul:6,aug:7,sep:8,sept:8,oct:9,nov:10,dec:11};
+const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],ML=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const KEYS=['gn','dlen','bt','from','to','halt','hurl'];
+let hdr='';try{hdr=localStorage.getItem('cpdsighdr')||''}catch(e){}
+let rows=null,last=null;
+
+try{const s=JSON.parse(localStorage.getItem('cpdsig')||'{}');KEYS.forEach(k=>{if(s[k]!=null)$(k).value=s[k]});$('accm').checked=!!s.accm}catch(e){}
+const save=()=>{try{const o={accm:$('accm').checked};KEYS.forEach(k=>o[k]=$(k).value);localStorage.setItem('cpdsig',JSON.stringify(o))}catch(e){}};
+
+function toDate(v){
+  if(v==null||v==='')return null;
+  if(v instanceof Date)return new Date(v.getFullYear(),v.getMonth(),v.getDate());
+  if(typeof v==='number'&&v>1){const d=XLSX.SSF.parse_date_code(v);return d?new Date(d.y,d.m-1,d.d):null}
+  const s=String(v);
+  let m=s.match(/([A-Za-z]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})/);
+  if(m&&MON[m[1].toLowerCase()]!=null)return new Date(+m[3],MON[m[1].toLowerCase()],+m[2]);
+  m=s.match(/(\d{1,2})\s+([A-Za-z]+)\.?,?\s+(\d{4})/);
+  if(m&&MON[m[2].toLowerCase()]!=null)return new Date(+m[3],MON[m[2].toLowerCase()],+m[1]);
+  m=s.match(/(\d{4})-(\d{2})-(\d{2})/);if(m)return new Date(+m[1],m[2]-1,+m[3]);
+  m=s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)return new Date(+m[3],m[2]-1,+m[1]);
+  return null;
+}
+function toTime(v){
+  if(v==null||v==='')return '';
+  if(v instanceof Date)return pad(v.getHours())+':'+pad(v.getMinutes());
+  if(typeof v==='number'){const f=v%1,mins=Math.round(f*1440);return pad(Math.floor(mins/60)%24)+':'+pad(mins%60)}
+  const m=String(v).match(/(\d{1,2}):(\d{2})(?::\d{2})?\s*([ap]\.?m\.?)?/i);
+  if(!m)return '';let h=+m[1];const ap=(m[3]||'').toLowerCase();
+  if(ap.startsWith('p')&&h<12)h+=12;if(ap.startsWith('a')&&h===12)h=0;return pad(h)+':'+m[2];
+}
+const pad=n=>String(n).padStart(2,'0');
+const dkey=d=>d?d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate():0;
+const inputDate=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s);return m?new Date(+m[1],m[2]-1,+m[3]):null};
+
+function mapCols(head){
+  const h=head.map(x=>String(x??'').toLowerCase());
+  const f=(...w)=>{for(const x of w){const i=h.findIndex(c=>c===x);if(i>=0)return i}for(const x of w){const i=h.findIndex(c=>c.includes(x));if(i>=0)return i}return -1};
+  const title=f('session title','session','title','workshop name','name');
+  if(title<0)return null;
+  return {link:f('course link','link','url','registration','register'),title,start:f('start date','date'),end:f('end date'),t1:f('start time','time from'),t2:f('end time','time to'),cat:f('category','theme','cpd'),desc:f('description','overview','about','summary'),mode:f('mode','delivery','format')};
+}
+const POS={link:-1,title:1,start:3,end:4,t1:5,t2:6,cat:10,mode:13,desc:8};
+
+function parse(buf){
+  const wb=XLSX.read(buf,{type:'array',sheetStubs:true,cellFormula:true});
+  const ws=wb.Sheets[wb.SheetNames[0]];
+  const all=[];
+  if(ws['!ref']){
+    const rg=XLSX.utils.decode_range(ws['!ref']);
+    for(let R=rg.s.r;R<=rg.e.r;R++){
+      const row=[];row.links=[];
+      for(let C=0;C<=rg.e.c;C++){
+        const c=ws[XLSX.utils.encode_cell({r:R,c:C})];
+        row[C]=c&&c.t!=='z'?c.v:null;
+        let u=c&&c.l&&c.l.Target?c.l.Target:'';
+        if(c&&c.f){const m=String(c.f).match(/HYPERLINK\(\s*"([^"]+)"\s*(?:[,;]\s*"([^"]*)")?/i);if(m){if(!u)u=m[1];if((row[C]==null||row[C]==='')&&m[2])row[C]=m[2]}}
+        row.links[C]=u;
+      }
+      if(row.some(v=>v!==null&&String(v).trim()!==''))all.push(row);
+    }
+  }
+  if(!all.length)throw new Error('The first sheet is empty.');
+  let cols=POS,body=all;
+  const firstHasDate=all[0].some(c=>toDate(c));
+  if(!firstHasDate){const m=mapCols(all[0]);if(m){cols=m;body=all.slice(1)}}
+  const out=[];
+  for(const r of body){
+    const raw=String(r[cols.title]??'').trim();if(!raw)continue;
+    const s=toDate(r[cols.start]);const e=toDate(cols.end>=0?r[cols.end]:null)||s;
+    let tag='',title=raw.replace(/\s+/g,' ');
+    const fs=title.match(/^fellowship\s+sprint\s*[-–:]\s*(.+)$/i);
+    if(fs){tag='Fellowship Sprint';title=fs[1].replace(/\s*\+\s*/g,' + ')}
+    const modeRaw=String(cols.mode>=0?r[cols.mode]??'':'').trim();
+    const mode=/face|person|campus/i.test(modeRaw)?'In person':/online|virtual|zoom|teams/i.test(modeRaw)?'Online':/hybrid/i.test(modeRaw)?'Hybrid':modeRaw;
+    const t1=toTime(cols.t1>=0?r[cols.t1]:null),t2=toTime(cols.t2>=0?r[cols.t2]:null);
+    const isUrl=u=>/^(https?:\/\/|www\.)/i.test(String(u||'').trim());
+    let url=r.links[cols.title]||(cols.link>=0?(r.links[cols.link]||(isUrl(r[cols.link])?String(r[cols.link]).trim():'')):'')||r.links.find(Boolean)||'';
+    if(!url){const t=r.find(v=>typeof v==='string'&&/https?:\/\/\S+/i.test(v));if(t)url=t.match(/https?:\/\/\S+/i)[0]}
+    if(/^www\./i.test(url))url='https://'+url;
+    if(url&&!/^(https?:|mailto:)/i.test(url))url='';
+    out.push({title,tag,url,s,e,time:t1&&t2?t1+'–'+t2:t1||'',cat:String(cols.cat>=0?r[cols.cat]??'':'').trim(),desc:String(cols.desc>=0?r[cols.desc]??'':'').replace(/\s+/g,' ').trim(),mode});
+  }
+  if(!out.length)throw new Error('No sessions found. Check that session titles are in the first sheet.');
+  return out;
+}
+
+function fmtDate(s,e){
+  const a=DOW[s.getDay()]+' '+s.getDate()+' '+MS[s.getMonth()];
+  if(!e||dkey(e)===dkey(s))return a;
+  return DOW[s.getDay()]+' '+s.getDate()+(s.getMonth()===e.getMonth()?'':' '+MS[s.getMonth()])+' – '+DOW[e.getDay()]+' '+e.getDate()+' '+MS[e.getMonth()];
+}
+function rangeLabel(a,b){
+  if(!a||!b)return '';
+  if(a.getMonth()===b.getMonth())return a.getDate()+'–'+b.getDate()+' '+ML[a.getMonth()];
+  return a.getDate()+' '+ML[a.getMonth()]+' – '+b.getDate()+' '+ML[b.getMonth()];
+}
+
+const F='font-family:Calibri,Carlito,Arial,sans-serif;';
+const td=(extra,body)=>`<td valign="top" style="padding:10px 8px;border-bottom:1px solid #d1d3d4;${F}font-size:13px;line-height:18px;color:#000000;${extra}">${body}</td>`;
+
+function headerCell(forCopy){
+  const alt=esc($('halt').value.trim()||'CPD Week 2026');
+  const url=$('hurl').value.trim();
+  const src=forCopy&&url?url:hdr;
+  if(!src)return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td height="160" align="center" valign="middle" style="height:160px;border:2px dashed #939598;background:#e6e7e8;${F}font-size:14px;line-height:20px;color:#414042;"><strong style="color:#000000;">HEADER IMAGE</strong><br>1300 × 320 px · upload in step 2</td></tr></table>`;
+  return `<img src="${esc(src)}" width="650" alt="${alt}" style="display:block;width:650px;max-width:100%;height:auto;border:0;${F}font-size:14px;color:#414042;">`;
+}
+function build(list,a,b,forCopy){
+  const v=k=>esc($(k).value.trim());
+  const link=(k,ph)=>esc($(k).value.trim()||ph);
+  const fwText='Faculty Professional Development Framework';
+  const dmode=$('dlen').value;
+  const MAX=300;
+  const short=t=>{
+    if(t.length<=MAX)return t;
+    let out='';
+    for(const sn of t.match(/[^.!?]+[.!?]+(\s+|$)|[^.!?]+$/g)||[]){if((out+sn).trim().length<=MAX)out+=sn;else break}
+    if(out.trim().length>=90)return out.trim();
+    const cut=t.slice(0,MAX-2);return cut.slice(0,cut.lastIndexOf(' ')).replace(/[\s,;:–-]+$/,'')+'…';
+  };
+  const rowsHtml=list.map(x=>{
+    const meta=`<strong style="color:#000000;">${esc(fmtDate(x.s,x.e))}</strong> &middot; ${esc(x.time||'Time TBC')} &middot; ${esc(x.mode||'Mode TBC')}`;
+    const tag=x.tag?`<br><span style="display:inline-block;margin-top:6px;background:#39a9dc;padding:1px 6px;font-size:11px;line-height:15px;font-weight:bold;letter-spacing:0.5px;color:#000000;">FELLOWSHIP SPRINT</span><br>`:'<br>';
+    const title=x.url?`<a href="${esc(x.url)}" target="_blank" style="color:#000000;text-decoration:underline;">${esc(x.title)}</a>`:esc(x.title);
+    const desc=dmode==='hide'?'':(dmode==='full'?x.desc:(x.desc?short(x.desc):''));
+    const catTxt=x.cat?esc(x.cat):'To be confirmed';
+    const P=(mt,html)=>`<p align="left" style="text-align:left;margin:${mt}px 0 0 0;${F}font-size:12px;line-height:17px;color:#414042;">${html}</p>`;
+    const plain=P(6,`<strong style="color:#000000;">CPD category:</strong> ${catTxt}`)+(desc?P(3,esc(desc)):'');
+    const acc=$('accm').checked
+      ?`<details style="margin-top:6px;"><summary style="cursor:pointer;${F}font-size:12px;line-height:17px;font-weight:bold;color:#000000;">Category and description</summary>${plain}</details>`
+      :plain;
+    const btn=x.url?`<table role="presentation" cellpadding="0" cellspacing="0" border="0" align="right" style="border-collapse:separate;"><tr><td bgcolor="#f29f00" align="center" valign="middle" style="background:#f29f00;background-color:#f29f00;border-radius:16px;padding:7px 14px;mso-padding-alt:7px 14px;${F}font-size:13px;line-height:18px;font-weight:bold;text-align:center;white-space:nowrap;"><a href="${esc(x.url)}" target="_blank" style="color:#000000;text-decoration:none;${F}font-size:13px;line-height:18px;font-weight:bold;white-space:nowrap;"><font color="#000000" style="color:#000000;">Enroll&nbsp;now&nbsp;&rarr;</font></a></td></tr></table>`:'';
+    return `<tr><td align="left" style="text-align:left;padding:12px 14px;border-bottom:1px solid #d1d3d4;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td valign="top" align="left" style="text-align:left;${F}font-size:13px;line-height:18px;color:#414042;">${meta}${tag}<span style="${F}font-size:15px;line-height:20px;font-weight:bold;color:#000000;">${title}</span>${acc}</td>${btn?`<td valign="top" align="right" width="120" style="padding:0 0 0 12px;">${btn}</td>`:''}</tr></table></td></tr>`;
+  }).join('\n');
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%;border-collapse:collapse;"><tr><td align="center" style="text-align:center;">
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="650" align="center" style="width:100%;max-width:650px;margin:0 auto;border-collapse:collapse;text-align:left;">
+<tr><td align="left" style="text-align:left;padding:0;">${headerCell(forCopy)}</td></tr>
+<tr><td align="left" style="text-align:left;padding:10px 0 0 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse;border:1px solid #d1d3d4;">
+<tr><td bgcolor="#f29f00" align="left" style="text-align:left;background:#f29f00;background-color:#f29f00;padding:10px 14px;${F}font-size:15px;line-height:19px;font-weight:bold;color:#000000;"><font color="#000000" style="color:#000000;"><span style="color:#000000;${F}font-size:15px;font-weight:bold;">${esc(($('bt').value.trim()||'CPD Week')+' · '+rangeLabel(a,b))}</span></font></td></tr>
+${$('gn').value.trim()?`<tr><td align="left" style="text-align:left;padding:12px 14px;border-bottom:1px solid #d1d3d4;${F}font-size:13px;line-height:19px;color:#000000;"><strong>How to enrol:</strong> ${esc($('gn').value.trim())}</td></tr>`:''}
+${rowsHtml}
+<tr><td align="left" style="text-align:left;padding:12px 14px 14px 14px;${F}font-size:13px;line-height:19px;color:#000000;">Join colleagues for practical sessions on teaching, learning and digital innovation. Participation supports your progress in the ${fwText}.</td></tr>
+</table></td></tr>
+</table>
+</td></tr></table>`;
+}
+
+function render(){
+  save();
+  if(!rows)return;
+  const a=inputDate($('from').value),b=inputDate($('to').value);
+  const t=new Date(),today=dkey(new Date(t.getFullYear(),t.getMonth(),t.getDate()));
+  const undated=rows.filter(x=>!x.s);
+  let list=rows.filter(x=>x.s&&(!a||dkey(x.e)>=dkey(a))&&(!b||dkey(x.s)<=dkey(b)));
+  const before=list.length;
+  if($('past').checked)list=list.filter(x=>dkey(x.e)>=today);
+  list.sort((x,y)=>dkey(x.s)-dkey(y.s)||(x.time||'99').localeCompare(y.time||'99'));
+  const notes=[];
+  if(!list.length){$('proof').innerHTML='<div class="empty">No sessions fall in the chosen dates. Change “Sessions from” and “Sessions to”.</div>';$('cp').disabled=$('cph').disabled=true}
+  else{last=[list,a,b];$('proof').innerHTML=build(list,a,b,false);$('cp').disabled=$('cph').disabled=false}
+  notes.push(`${list.length} of ${rows.length} sessions in the signature.`);
+  if(before>list.length)notes.push(`${before-list.length} hidden because they have already ended.`);
+  const lk=list.filter(x=>x.url).length;notes.push(lk?`${lk} sessions have a linked title and an Enroll now button.`:'No URLs found in the planner, so no session has a link or an Enroll now button.');
+  const tbc=list.filter(x=>!x.time).length;if(tbc)notes.push(`${tbc} show “TBC” because the planner has no time for them.`);
+  const nc=list.filter(x=>!x.cat).length;if(nc)notes.push(`${nc} have no CPD category yet; they show “To be confirmed”.`);
+  const nd=list.filter(x=>!x.desc).length;if(nd&&$('dlen').value!=='hide')notes.push(`${nd} have no description in the planner.`);
+  if($('accm').checked)notes.push('Accordion is on. Outlook removes accordions when you paste, so the category and description will disappear there. Turn it off for Outlook.');
+  if(undated.length)notes.push(`${undated.length} left out because their date could not be read: ${undated.map(x=>x.title).join('; ')}.`);
+  if(!hdr&&!$('hurl').value.trim())notes.push('No header yet: the signature shows a grey placeholder. Upload one in step 2.');
+  else if(hdr&&!$('hurl').value.trim())notes.push('The header is embedded in the signature. A hosted header URL is lighter and more reliable in Outlook.');
+  const nl=list.filter(x=>!x.url);if(nl.length)notes.push(`${nl.length} have no link in the planner, so they have no Enroll now button: ${nl.map(x=>x.title).join('; ')}.`);
+  $('notes').innerHTML=notes.map(n=>`<li>${esc(n)}</li>`).join('');
+}
+
+async function load(file){
+  $('err').classList.remove('on');$('msg').textContent='';
+  try{
+    if(typeof XLSX==='undefined')throw new Error('The Excel reader did not load. Check your connection and reload the page.');
+    rows=parse(await file.arrayBuffer());
+    $('fileinfo').innerHTML=`<strong>${esc(file.name)}</strong><span class="ok">${rows.length} sessions read · uploaded ${esc(new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}))}</span><button type="button" id="again">Upload a different file</button>`;
+    $('fileinfo').classList.add('on');
+    $('again').onclick=()=>$('xl').click();
+    render();
+  }catch(e){rows=null;$('err').textContent='Could not read this file. '+(e.message||'');$('err').classList.add('on')}
+}
+
+function showHdr(){
+  $('hthumb').innerHTML=hdr?`<img src="${esc(hdr)}" alt="Uploaded header">`:'No header yet. The signature shows a placeholder until you upload one.';
+  $('hclear').disabled=!hdr;
+}
+function loadHdr(f){
+  if(!f){flash('No file came through. If you dragged the image from a web page or email, save it to your computer first, then choose it here.');return}
+  const okType=/^image\/(png|jpe?g|pjpeg|jfif|gif|webp)$/i.test(f.type)||/\.(png|jpe?g|jfif|gif|webp)$/i.test(f.name);
+  if(!okType){flash('That file isn’t a PNG or JPG image ('+(f.type||f.name)+'). Save the header as PNG or JPG and try again.');return}
+  const r=new FileReader();
+  r.onerror=()=>flash('The file could not be read. Try saving it again as PNG or JPG.');
+  r.onload=()=>{
+    const data=String(r.result).replace(/^data:[^;,]*/,m=>m==='data:'||/application\/octet-stream/.test(m)?(/\.png$/i.test(f.name)?'data:image/png':'data:image/jpeg'):m);
+    const im=new Image();
+    im.onload=()=>{
+      hdr=data;let saved=true;try{localStorage.setItem('cpdsighdr',hdr)}catch(e){saved=false}
+      showHdr();render();
+      const tips=[];
+      if(im.naturalWidth<650)tips.push('it is narrower than 650 px, so it will look blurry');
+      else if(im.naturalWidth<1300)tips.push('for sharp results on high-resolution screens use 1300 px wide');
+      if(f.size>300*1024)tips.push('it is over 300 KB, which makes every email heavier');
+      flash(`Header added: ${im.naturalWidth} × ${im.naturalHeight} px, ${Math.round(f.size/1024)} KB.`+(tips.length?' Note: '+tips.join('; ')+'.':'')+(rows?'':' Upload the planner in step 1 to see it in the signature.')+(saved?'':' (It could not be remembered in this browser, so add it again next time.)'));
+    };
+    im.onerror=()=>flash('This image could not be opened. Re-save it as PNG or JPG (not HEIC or WebP from a phone) and try again.');
+    im.src=data;
+  };
+  r.readAsDataURL(f);
+}
+$('himg').addEventListener('change',e=>{loadHdr(e.target.files[0]);e.target.value=''});
+const hz=$('hdrop');
+['dragenter','dragover'].forEach(t=>hz.addEventListener(t,e=>{e.preventDefault();hz.classList.add('over')}));
+['dragleave','drop'].forEach(t=>hz.addEventListener(t,e=>{e.preventDefault();hz.classList.remove('over')}));
+hz.addEventListener('drop',e=>loadHdr(e.dataTransfer.files[0]));
+$('hclear').addEventListener('click',()=>{hdr='';try{localStorage.removeItem('cpdsighdr')}catch(e){}showHdr();render()});
+showHdr();
+$('xl').addEventListener('change',e=>{const f=e.target.files[0];if(f)load(f);e.target.value=''});
+const dz=$('drop');
+['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('over')}));
+dz.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)load(f)});
+KEYS.concat(['past','accm']).forEach(k=>$(k).addEventListener('input',render));
+
+function flash(t){$('msg').textContent=t;$('hmsg').textContent=t;setTimeout(()=>{if($('msg').textContent===t)$('msg').textContent='';if($('hmsg').textContent===t)$('hmsg').textContent=''},9000)}
+function selectCopy(){const r=document.createRange();r.selectNodeContents($('proof'));const s=getSelection();s.removeAllRanges();s.addRange(r);let ok=false;try{ok=document.execCommand('copy')}catch(e){}s.removeAllRanges();return ok}
+$('cp').addEventListener('click',async()=>{
+  const html=last?build(...last,true):$('proof').innerHTML,text=$('proof').innerText;
+  try{await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([text],{type:'text/plain'})})]);flash('Copied. Paste it into Outlook’s signature editor.')}
+  catch(e){flash(selectCopy()?'Copied. Paste it into Outlook’s signature editor.':'Copy was blocked. Select the signature above and press Ctrl+C.')}
+});
+$('cph').addEventListener('click',async()=>{
+  const code='<!DOCTYPE html>\n<html lang="en"><head><meta charset="utf-8"><title>CPD Week signature</title></head><body style="margin:0;padding:16px;">'+'\n'+(last?build(...last,true):$('proof').innerHTML)+'\n</body></html>';
+  try{await navigator.clipboard.writeText(code);flash('HTML code copied.')}catch(e){flash('Copy was blocked by the browser.')}
+});
+}
+</script>
+</body>
+</html>
